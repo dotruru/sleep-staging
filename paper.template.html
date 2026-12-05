@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Same night, two AIs</title>
+<meta name="description" content="An interactive paper: retraining an open sleep-staging AI and testing it on people it has never seen.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an interactive research paper, read on a laptop or a phone
+   IDEA a preprint whose Figure 1 is a playable DJ set drawn in one ink, like a patent plate
+   PICTURE Figure 1: two decks and a mixer seen from above; the platters' stipple is live sand, red where the AI is wrong
+   COLOUR cream paper #f6f0e1, ink #1a1814, correction red #c2321f
+   TYPE Source Serif 4 for the paper, Courier Prime only for the instrument's own labels
+   LAYOUT one 680px reading column; figures break out wider; phone: same column, decks side by side, mixer under */
+:root{color-scheme:light;--paper:#f6f0e1;--ink:#1a1814;--dim:#5e574c;--red:#c2321f}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--paper)}
+body{margin:0;color:var(--ink);font:18px/1.6 "Source Serif 4",Georgia,serif;font-optical-sizing:auto}
+.col{max-width:680px;margin:0 auto;padding-left:max(5vw,18px,env(safe-area-inset-left,0px));padding-right:max(5vw,18px,env(safe-area-inset-right,0px))}
+.wide{max-width:1120px;margin:0 auto;padding-left:max(4vw,14px,env(safe-area-inset-left,0px));padding-right:max(4vw,14px,env(safe-area-inset-right,0px))}
+header{padding-top:clamp(40px,8vw,88px);text-align:center;max-width:900px}
+h1{font-weight:600;font-size:clamp(30px,4.4vw,44px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+.meta{color:var(--dim);font-size:16px;margin:0}
+.abstract{margin-top:34px;margin-bottom:8px;font-size:16.5px;line-height:1.55}
+.abstract h2{font-size:14px;letter-spacing:.14em;text-transform:uppercase;text-align:center;margin:0 0 8px;font-weight:600}
+.abstract p{margin:0}
+h2.s{font-size:22px;font-weight:600;margin:44px 0 10px;letter-spacing:-.005em}
+h2.s span{display:inline-block;width:1.6em}
+p{margin:0 0 14px}
+.num{font-variant-numeric:tabular-nums}
+figure{margin:34px auto 8px}
+figcaption{font-size:15px;line-height:1.5;color:var(--ink);margin-top:14px}
+figcaption b{font-weight:600}
+figcaption .r{color:var(--red)}
+ul.apps{list-style:none;padding:0;margin:0}
+ul.apps li{padding:12px 0;border-top:1px solid rgba(26,24,20,.2)}
+ul.apps li:last-child{border-bottom:1px solid rgba(26,24,20,.2)}
+ul.apps b{font-weight:600}
+ol.refs{font-size:14.5px;line-height:1.45;padding-left:1.4em;color:var(--dim)}
+ol.refs li{margin-bottom:6px}
+ol.refs a{color:inherit}
+footer{padding-block:24px 56px;font-size:14px;color:var(--dim)}
+
+/* ---------- Figure 1: the DJ set ---------- */
+.set{display:grid;grid-template-columns:1fr minmax(200px,.6fr) 1fr;gap:clamp(10px,2vw,24px);align-items:start}
+.deck .lab{font-size:15px;margin:0 0 6px}
+.deck .lab b{font-weight:600}
+.pad{position:relative;width:100%;aspect-ratio:1;touch-action:none;cursor:grab}
+.pad:active{cursor:grabbing}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.score{font-family:"Courier Prime",monospace;font-size:13.5px;color:var(--dim);text-align:center;min-height:2.8em;margin:6px 0 0}
+.score strong{display:block;font-family:"Source Serif 4",serif;font-weight:400;font-size:clamp(24px,2.5vw,32px);line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.mixer{border:2px solid var(--ink);border-radius:10px;padding:12px;display:grid;gap:12px;margin-top:30px;font-family:"Courier Prime",monospace}
+.cap{font-size:12.5px;color:var(--dim);margin:4px 0 0;line-height:1.3}
+.win{position:relative;height:60px;border:1.5px solid var(--ink);border-radius:4px}
+.win canvas{position:absolute;inset:0;width:100%;height:100%}
+.pads{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pads button{all:unset;aspect-ratio:1;border:1.5px solid var(--ink);border-radius:4px;cursor:pointer;display:grid;place-items:center;font-size:14px;transition:background .15s,color .15s}
+.pads button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.plabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;font-size:11px;color:var(--dim);margin-top:4px;line-height:1.15}
+.row{display:flex;gap:12px;align-items:center}
+.play{all:unset;flex:none;width:50px;height:50px;border:2px solid var(--ink);border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.play svg{width:18px;height:18px}
+.play[aria-pressed=true]{background:var(--ink)}
+.play[aria-pressed=true] path{fill:var(--paper)}
+.row .t{font-size:13px;color:var(--dim);line-height:1.3;margin:0}
+.row .t b{display:block;color:var(--ink);font-weight:400;font-size:15px}
+.xf{position:relative;height:34px;touch-action:none;cursor:ew-resize}
+.xf::before{content:"";position:absolute;left:6px;right:6px;top:15px;height:4px;border:1.5px solid var(--ink);border-radius:3px}
+.xf i{position:absolute;top:3px;width:22px;height:28px;margin-left:-11px;border:2px solid var(--ink);border-radius:3px;background:var(--paper);box-shadow:inset 0 -6px 0 -4px var(--ink)}
+.xfl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim)}
+.tally{font-size:13px;color:var(--dim);border-top:1.5px solid var(--ink);padding-top:10px;margin:0;line-height:1.4}
+.tally b{color:var(--red);font-weight:400}
+.mute{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+button:focus-visible,.xf:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+#dumb{width:100%;height:auto;display:block;overflow:visible}
+#dumb text{font-family:"Source Serif 4",serif}
+@media(max-width:760px){
+  body{font-size:17px}
+  .set{grid-template-columns:1fr 1fr;gap:10px}
+  .mixer{grid-column:1/-1;grid-row:2;margin-top:4px}
+  .deck .lab{font-size:13.5px}
+  .score{font-size:12px}
+  #fig1 figcaption{padding-inline:calc(max(5vw,18px) - max(4vw,14px))}
+}
+</style>
+</head>
+<body>
+<article>
+<header class="col">
+  <h1>Same night, two AIs: retraining an open sleep stager and testing it on people it has never seen</h1>
+  <p class="meta">Interactive preprint · December 2026</p>
+</header>
+
+<section class="col abstract">
+  <h2>Abstract</h2>
+  <p>Sleep is scored by experts in 30-second stretches, and open AI models can now do it from a single brain-wave channel. I took one of them, YASA, trained it further on 20 nights from the Sleep-EDF study, and tested it only on people it had never trained on. Accuracy rose from <span class="num">82.6%</span> to <span class="num">86.6%</span> on new people from the same study, but only from <span class="num">81.8%</span> to <span class="num">83.3%</span> on 22 people from a second study. Figure 1 lets you play one real night through both versions.</p>
+</section>
+
+<section class="col">
+  <h2 class="s"><span>1</span>Introduction</h2>
+  <p>A night in a sleep lab produces nearly a thousand thirty-second stretches of brain waves, and a trained scorer labels each one: awake, drifting off (N1), light sleep (N2), deep sleep (N3) or dreaming (REM). It takes hours per night, and two experts agree only about 83% of the time (Rosenberg &amp; Van Hout, 2013).</p>
+  <p>YASA (Vallat &amp; Walker, 2021) is an open model trained on about 3,000 nights from American sleep studies. The question here is simple: if you train it further on new data, does it get better, and does that improvement survive on people and recordings it hasn't seen?</p>
+</section>
+
+<figure class="wide" id="fig1">
+  <div class="set">
+    <section class="deck" aria-label="Deck A, the AI as shipped">
+      <p class="lab"><b>A</b> · the AI as shipped</p>
+      <div class="pad" id="padA"><canvas aria-label="Deck A: sand on the platter in the pattern of the stage this AI hears"></canvas></div>
+      <p class="score" id="scoreA"></p>
+    </section>
+
+    <section class="mixer" aria-label="Mixer">
+      <div>
+        <div class="win"><canvas aria-hidden="true"></canvas></div>
+        <p class="cap" id="wcap">their brain waves, live</p>
+      </div>
+      <div>
+        <div class="pads" id="pads" role="group" aria-label="Stage of sleep"></div>
+        <div class="plabs" id="plabs"></div>
+      </div>
+      <div class="row">
+        <button type="button" class="play" id="play" aria-pressed="false" aria-label="Play the night"><svg viewBox="0 0 20 20"><path d="M5 3 L17 10 L5 17 Z" fill="#1a1814"/></svg></button>
+        <p class="t" id="ptxt"><b>Play the night</b>8 hours in 40 s</p>
+      </div>
+      <div>
+        <div class="xf" id="xf" tabindex="0" role="slider" aria-label="Crossfader: hear deck A or deck B" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div>
+        <div class="xfl"><span>hear A</span><span>crossfader</span><span>hear B</span></div>
+      </div>
+      <p class="tally" id="tally">Sweep the red sand to relabel it. <button type="button" class="mute" id="mute">sound off</button></p>
+    </section>
+
+    <section class="deck" aria-label="Deck B, retrained by me">
+      <p class="lab"><b>B</b> · retrained by me</p>
+      <div class="pad" id="padB"><canvas aria-label="Deck B: sand on the platter in the pattern of the stage this AI hears"></canvas></div>
+      <p class="score" id="scoreB"></p>
+    </section>
+  </div>
+  <figcaption class="col"><b>Figure 1.</b> One real night (Sleep-EDF, night SC4001) played through both models. Press a stage pad, or <b>Play the night</b> to run all eight hours in 40 seconds. Each platter's sand settles into the pattern of the stage that AI hears, and <span class="r">red</span> grains are the share it gets wrong. Drag through the sand to scatter it, and sweep the red to relabel the mistakes, as a human scorer would. The crossfader moves the sound between the decks. The waves, stages, scores and the mix of each chord are data; the sand patterns and the notes are design choices.</figcaption>
+</figure>
+
+<section class="col">
+  <h2 class="s"><span>2</span>Method</h2>
+  <p><b>Data.</b> Two studies from the open Sleep-EDF database (Kemp et al., 2000): 20 healthy people from the cassette study, and 22 people from the separate telemetry study, recorded on different equipment. I used the frontal brain-wave channel (Fpz-Cz) and the eye channel, as YASA expects.</p>
+  <p><b>Retraining.</b> YASA's model is 400 decision trees. I kept them and added 150 new trees on top at half its learning rate, a setting fixed before seeing any test result.</p>
+  <p><b>Testing.</b> No one was ever tested by a model that had trained on them. On the first study I trained on 16 people and tested on the other 4, five times over. On the second study I trained on all 20 people from the first and tested on all 22.</p>
+</section>
+
+<section class="col">
+  <h2 class="s"><span>3</span>Results</h2>
+  <p>Retraining helped 16 of the 20 people in the first study, and the biggest fix was drifting off (N1): as shipped, the AI called 41% of it awake, and retrained, 11%. It got slightly worse at spotting wakefulness (94% to 88%).</p>
+  <p>On the second study most of the gain disappeared, with 14 of 22 people improved. The model learned the first study's equipment as much as it learned sleep.</p>
+</section>
+
+<figure class="col" id="fig2">
+  <svg id="dumb" viewBox="0 0 560 240" role="img" aria-label="Accuracy before and after retraining: same study 82.6% to 86.6%, new study 81.8% to 83.3%"></svg>
+  <figcaption><b>Figure 2.</b> Share of 30-second stretches staged the same as the human expert, before (open) and after (filled) retraining. <span id="fnote"></span></figcaption>
+</figure>
+
+<section class="col">
+  <h2 class="s"><span>4</span>Where this is used</h2>
+  <p>Telling sleep stages apart from body signals is already inside products people buy, and each one faces the same question this paper asks: does it still work on the next person and the next device?</p>
+  <ul class="apps">
+    <li><b>Sleep clinics.</b> Lab scoring software now pre-scores a night automatically, and a technician corrects it. A model that holds up on new equipment means fewer hours of correction per night.</li>
+    <li><b>EEG headbands at home.</b> The Dreem 3S headband (Beacon Biosignals) is FDA-cleared for sleep and does what Figure 1 does, from a frontal channel like the one used here.</li>
+    <li><b>Rings, watches and beds.</b> Oura, the Apple Watch and Eight Sleep estimate stages from pulse and movement. They're good at asleep versus awake and weaker at stages: in one six-device study, wrist wearables agreed with a sleep lab at a kappa of 0.21 to 0.53, where this single brain-wave channel reaches 0.76 on unseen people.</li>
+    <li><b>Headbands that act on sleep.</b> Elemind and NextSense time sounds to the wearer's brain waves to help them fall asleep or sleep more deeply, so they have to read the stage live, on a new head every night. Their trials are still early and small.</li>
+    <li><b>Foundation models for brain signals.</b> Cogitat, acquired by Indivi in November 2026, builds an EEG model meant to work "on anyone and any device". Figure 2 shows why that claim is the one to test.</li>
+  </ul>
+</section>
+
+<section class="col">
+  <h2 class="s"><span>5</span>What's next</h2>
+  <p>The gap in Figure 2 is the problem worth working on. Next I'll test on more open sleep studies with different equipment, see how few nights from a new device it takes to close the gap, and run the model live on a consumer EEG headband, so the decks in Figure 1 play a night as it happens.</p>
+</section>
+
+<section class="col">
+  <h2 class="s"><span></span>References</h2>
+  <ol class="refs">
+    <li>Vallat, R. &amp; Walker, M. P. (2021). An open-source, high-performance tool for automated sleep staging. <i>eLife</i> 10:e70092. <a href="https://github.com/raphaelvallat/yasa">github.com/raphaelvallat/yasa</a></li>
+    <li>Kemp, B. et al. (2000). Analysis of a sleep-dependent neuronal feedback loop: the slow-wave microcontinuity of the EEG. <i>IEEE Trans. Biomed. Eng.</i> 47(9). Data: <a href="https://physionet.org/content/sleep-edfx/1.0.0/">Sleep-EDF Expanded, PhysioNet</a></li>
+    <li>Rosenberg, R. S. &amp; Van Hout, S. (2013). The American Academy of Sleep Medicine inter-scorer reliability program: sleep stage scoring. <i>J. Clin. Sleep Med.</i> 9(1).</li>
+    <li>Wearable sleep staging against a sleep lab, six devices: <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12038347/">PMC12038347</a></li>
+    <li>Indivi acquires Cogitat, <a href="https://tech.eu/2026/11/17/swiss-neurotech-company-indivi-acquires-imperial-college-spin-out-cogitat-to-advance-ai-powered-brain-monitoring/">tech.eu, 17 Nov 2026</a></li>
+  </ol>
+</section>
+
+<footer class="col">Code and results: YASA 0.8.1, LightGBM, 400 + 150 trees. Built by Aru, December 2026.</footer>
+</article>
+<script>
+{
+const D=__DATA__;
+const S=['W','N1','N2','N3','R'],CODE={W:'W','1':'N1','2':'N2','3':'N3',R:'R'};
+const NAME={W:'awake',N1:'doze',N2:'light',N3:'deep',R:'dream'};
+const FULL={W:'awake',N1:'drifting off',N2:'light sleep',N3:'deep sleep',R:'dreaming'};
+const MODE={N3:[0,8.654],N2:[2,11.62],N1:[3,13.015],R:[4,14.373],W:[6,17.004]};
+const ROOT={W:440,R:329.63,N1:293.66,N2:220,N3:110};
+const INK='#1a1814',PAPER='#f6f0e1',RED='#c2321f';
+const $=s=>document.querySelector(s);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HY={e:[...D.hypno.expert].map(c=>CODE[c]),a:[...D.hypno.a].map(c=>CODE[c]),b:[...D.hypno.b].map(c=>CODE[c])};
+const NE=HY.e.length,EP_MS=40000/NE;
+let stage='W',playing=false,pos=0,xf=.5,relabelled=0,lastT=performance.now(),t0=lastT;
+const recall=(m,s)=>D.tests['sc_'+m].recall[s];
+
+/* ---------- plate modes ---------- */
+const G=160;
+function J(m,x){let s=0;for(let i=0;i<40;i++){const t=(i+.5)/40*Math.PI;s+=Math.cos(m*t-x*Math.sin(t))}return s/40}
+const TAB={};
+for(const s of S){const [m,k]=MODE[s],t=new Float32Array(G*G);let mx=0;
+  for(let j=0;j<G;j++)for(let i=0;i<G;i++){const x=i/(G-1)*2-1,y=j/(G-1)*2-1,r=Math.hypot(x,y);const v=r>1?0:Math.abs(J(m,k*r)*Math.cos(m*Math.atan2(y,x)));t[j*G+i]=v;if(v>mx)mx=v}
+  for(let i=0;i<t.length;i++)t[i]=Math.sqrt(t[i]/mx);TAB[s]=t}
+const look=(t,x,y)=>t[Math.min(G-1,Math.max(0,Math.round((y+1)/2*(G-1))))*G+Math.min(G-1,Math.max(0,Math.round((x+1)/2*(G-1))))];
+
+/* ---------- a deck ---------- */
+function Deck(id,model){
+  const pad=$(id),cv=pad.querySelector('canvas'),g=cv.getContext('2d');
+  const N=innerWidth<760?4500:9000;
+  const d={model,stage:'W',from:TAB.W,to:TAB.W,blend:1,miss:1-recall(model,'W'),missShown:1-recall(model,'W'),spin:0,arm:0,armTo:0,base:null,
+    gx:new Float32Array(N),gy:new Float32Array(N),gr:new Float32Array(N),N,cv,g,pad,drag:null};
+  for(let k=0;k<N;k++){const a=Math.random()*6.2832,r=Math.sqrt(Math.random());d.gx[k]=Math.cos(a)*r;d.gy[k]=Math.sin(a)*r;d.gr[k]=Math.random()}
+  d.set=s=>{if(s===d.stage)return;d.from=d.blend>=1?d.to:d.from;d.to=TAB[s];d.blend=0;d.stage=s;for(let k=0;k<N;k++)d.gr[k]=Math.random()};
+  d.step=A=>{const {gx,gy}=d;for(let k=0;k<N;k++){let x=gx[k],y=gy[k];const v=(1-d.blend)*look(d.from,x,y)+d.blend*look(d.to,x,y),s=v*A+.0008;
+    x+=(Math.random()-.5)*2*s;y+=(Math.random()-.5)*2*s;const r=Math.hypot(x,y);if(r>.99){x*=.99/r;y*=.99/r}if(x!==x||y!==y){x=0;y=0}gx[k]=x;gy[k]=y}};
+  /* geometry in units of canvas width */
+  const PC=[.43,.52],PR=.37,PIV=[.875,.15],AL=.56;
+  function size(){const px=Math.min(2,devicePixelRatio||1),w=Math.max(160,Math.round(pad.getBoundingClientRect().width*px));if(cv.width===w&&d.base)return;cv.width=cv.height=w;
+    const b=document.createElement('canvas');b.width=b.height=w;const c=b.getContext('2d');d.base=b;const lw=Math.max(1.5,w/260);
+    c.fillStyle=PAPER;c.fillRect(0,0,w,w);
+    /* body */
+    const x0=w*.03,y0=w*.05,bw=w*.94,bh=w*.92,rr=w*.025;
+    c.strokeStyle=INK;c.lineWidth=lw*1.3;c.beginPath();c.roundRect(x0,y0,bw,bh,rr);c.stroke();
+    /* stipple on the body, sparser near the platter (as in the patent) */
+    let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    c.fillStyle=INK;for(let i=0;i<w*w/180;i++){const x=x0+rnd()*bw,y=y0+rnd()*bh,dd=Math.hypot(x-PC[0]*w,y-PC[1]*w)/w;if(dd<PR*1.03)continue;c.fillRect(x,y,lw*.6,lw*.6)}
+    /* platter: thick black rim, strobe dots, rings */
+    c.fillStyle=INK;c.beginPath();c.arc(PC[0]*w,PC[1]*w,PR*w,0,7);c.fill();
+    c.fillStyle=PAPER;c.beginPath();c.arc(PC[0]*w,PC[1]*w,PR*w*.9,0,7);c.fill();
+    c.strokeStyle=INK;c.lineWidth=lw*.7;c.beginPath();c.arc(PC[0]*w,PC[1]*w,PR*w*.87,0,7);c.stroke();
+    /* small controls like the patent: start knob, two buttons, pitch slot */
+    c.lineWidth=lw;c.beginPath();c.arc(w*.12,w*.89,w*.03,0,7);c.stroke();c.beginPath();c.arc(w*.12,w*.89,w*.011,0,7);c.fill();
+    for(const xx of [.2,.255]){c.beginPath();c.arc(w*xx,w*.9,w*.016,0,7);c.stroke()}
+    c.beginPath();c.arc(w*.11,w*.13,w*.045,0,7);c.stroke();
+  }
+  d.draw=()=>{size();const w=cv.width,lw=Math.max(1.5,w/260),c=g;c.setTransform(1,0,0,1,0,0);c.drawImage(d.base,0,0);
+    const cx=PC[0]*w,cy=PC[1]*w,R=PR*w*.85,sz=Math.max(1.1,w/380);
+    c.translate(cx,cy);c.rotate(d.spin);
+    c.fillStyle=PAPER;for(let i=0;i<48;i++){const a=i/48*6.2832;c.fillRect(Math.cos(a)*PR*w*.95-sz,Math.sin(a)*PR*w*.95-sz,sz*2,sz*2)}
+    c.fillStyle=INK;for(let k=0;k<d.N;k++)if(d.gr[k]>=d.missShown)c.fillRect(d.gx[k]*R,d.gy[k]*R,sz,sz);
+    c.fillStyle=RED;for(let k=0;k<d.N;k++)if(d.gr[k]<d.missShown)c.fillRect(d.gx[k]*R,d.gy[k]*R,sz*1.2,sz*1.2);
+    c.fillStyle=INK;c.beginPath();c.arc(0,0,w*.012,0,7);c.fill();
+    c.setTransform(1,0,0,1,0,0);
+    /* tonearm */
+    const px=PIV[0]*w,py=PIV[1]*w,a=d.arm*Math.PI/180;c.save();c.translate(px,py);c.rotate(a);
+    c.strokeStyle=INK;c.lineWidth=lw*1.2;c.fillStyle=PAPER;
+    c.beginPath();c.roundRect(-w*.022,-w*.09,w*.044,w*.05,w*.008);c.fill();c.stroke();
+    c.lineWidth=lw*2.2;c.beginPath();c.moveTo(0,0);c.lineTo(0,AL*w*.86);c.lineTo(-w*.03,AL*w);c.stroke();
+    c.lineWidth=lw*1.2;c.save();c.translate(-w*.03,AL*w);c.rotate(.5);c.beginPath();c.rect(-w*.018,-w*.01,w*.036,w*.055);c.fill();c.stroke();c.restore();
+    c.restore();c.fillStyle=PAPER;c.strokeStyle=INK;c.lineWidth=lw*1.2;c.beginPath();c.arc(px,py,w*.035,0,7);c.fill();c.stroke();c.beginPath();c.arc(px,py,w*.01,0,7);c.fillStyle=INK;c.fill();
+  };
+  /* needle radius -> arm angle */
+  function angleFor(frac){let lo=0,hi=70;for(let i=0;i<40;i++){const m=(lo+hi)/2,t=m*Math.PI/180,nx=PIV[0]-AL*Math.sin(t)-.03*Math.cos(t),ny=PIV[1]+AL*Math.cos(t)-.03*Math.sin(t),dd=Math.hypot(nx-PC[0],ny-PC[1])/PR;if(dd>frac)lo=m;else hi=m}return (lo+hi)/2}
+  d.aOut=angleFor(.86);d.aIn=angleFor(.35);
+  /* drag: scatter sand, and relabel red grains under the finger */
+  function push(e){const r=cv.getBoundingClientRect(),R=r.width*PR*.85;let x=(e.clientX-r.left-PC[0]*r.width)/R,y=(e.clientY-r.top-PC[1]*r.width)/R;const ca=Math.cos(-d.spin),sa=Math.sin(-d.spin);[x,y]=[x*ca-y*sa,x*sa+y*ca];
+    const sp=d.drag&&d.drag.x!=null?Math.hypot(x-d.drag.x,y-d.drag.y):0;d.drag={x,y};let fixed=0;
+    for(let k=0;k<N;k++){const dx=d.gx[k]-x,dy=d.gy[k]-y,dd=Math.hypot(dx,dy);if(dd<.17){if(d.gr[k]<d.missShown){d.gr[k]=1;fixed++}const m=(.17-dd)/.17*.1/(dd+.02);d.gx[k]+=dx*m;d.gy[k]+=dy*m;const rr=Math.hypot(d.gx[k],d.gy[k]);if(rr>.99){d.gx[k]*=.99/rr;d.gy[k]*=.99/rr}}}
+    if(fixed){relabelled+=fixed;tally()}audio.hiss(sp);if(still)d.draw()}
+  pad.addEventListener('pointerdown',e=>{audio.start();d.drag={x:null};pad.setPointerCapture(e.pointerId);push(e)});
+  pad.addEventListener('pointermove',e=>{if(d.drag)push(e)});
+  const lift=()=>{d.drag=null;audio.hiss(0)};pad.addEventListener('pointerup',lift);pad.addEventListener('pointercancel',lift);
+  return d;
+}
+const A=Deck('#padA','shipped'),B=Deck('#padB','mine');
+
+/* ---------- scores ---------- */
+function score(){
+  if(playing){const i=Math.min(NE,Math.floor(pos));let ra=0,rb=0;for(let k=0;k<i;k++){ra+=HY.a[k]===HY.e[k];rb+=HY.b[k]===HY.e[k]}
+    const n=Math.max(1,i);
+    $('#scoreA').innerHTML=`<strong>${(ra/n*100).toFixed(1)}%</strong>right so far · hears ${FULL[HY.a[Math.max(0,i-1)]]}`;
+    $('#scoreB').innerHTML=`<strong>${(rb/n*100).toFixed(1)}%</strong>right so far · hears ${FULL[HY.b[Math.max(0,i-1)]]}`;
+  }else{
+    for(const [d,id] of [[A,'#scoreA'],[B,'#scoreB']]){const r=recall(d.model,stage);$(id).innerHTML=`<strong>${Math.round(r*100)}%</strong>of ${FULL[stage]} called right`}
+  }
+}
+function tally(){$('#tally').firstChild.textContent=relabelled?`You've relabelled `:'Sweep the red sand to relabel it. ';
+  let b=$('#tally b');if(relabelled){if(!b){b=document.createElement('b');$('#tally').insertBefore(b,$('#mute'))}b.textContent=`${relabelled.toLocaleString()} mistakes. `}}
+
+/* ---------- pads ---------- */
+const pads=$('#pads'),plabs=$('#plabs');
+S.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.dataset.s=s;b.setAttribute('aria-label',FULL[s]);b.onclick=()=>{stop();choose(s);audio.start()};pads.appendChild(b);
+  const l=document.createElement('span');l.textContent=NAME[s];plabs.appendChild(l)});
+function choose(s){stage=s;A.set(s);B.set(s);A.miss=1-recall('shipped',s);B.miss=1-recall('mine',s);
+  pads.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));audio.chord(s,s);score();t0=performance.now();
+  if(still)settleNow()}
+function settleNow(){for(const d of [A,B]){d.blend=1;d.from=d.to;for(let i=0;i<220;i++)d.step(.03);d.missShown=d.miss;d.draw()}}
+
+/* ---------- play the night ---------- */
+function start(){audio.start();playing=true;pos=0;$('#play').setAttribute('aria-pressed','true');$('#ptxt').innerHTML='<b>Playing…</b>tap to stop';A.armTo=A.aOut;B.armTo=B.aOut}
+function stop(){if(!playing)return;playing=false;$('#play').setAttribute('aria-pressed','false');$('#ptxt').innerHTML='<b>Play the night</b>8 hours in 40 s';A.armTo=0;B.armTo=0;choose(stage)}
+$('#play').onclick=()=>playing?stop():start();
+
+/* ---------- crossfader ---------- */
+const xfe=$('#xf'),knob=xfe.querySelector('i');
+function setXf(v){xf=Math.max(0,Math.min(1,v));knob.style.left=`calc(11px + ${xf} * (100% - 22px))`;xfe.setAttribute('aria-valuenow',Math.round(xf*100));audio.mix()}
+const xfAt=e=>{const r=xfe.getBoundingClientRect();setXf((e.clientX-r.left-11)/(r.width-22))};
+xfe.addEventListener('pointerdown',e=>{audio.start();xfe.setPointerCapture(e.pointerId);xfAt(e);xfe.onpointermove=xfAt});
+xfe.addEventListener('pointerup',()=>xfe.onpointermove=null);
+xfe.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){setXf(xf-.1);e.preventDefault()}if(e.key==='ArrowRight'){setXf(xf+.1);e.preventDefault()}});
+$('#mute').onclick=()=>{audio.on?audio.stop():audio.start()};
+
+/* ---------- brain waves ---------- */
+const wc=$('.win canvas'),wg=wc.getContext('2d');
+function drawWave(t){const px=devicePixelRatio||1,W=Math.round(wc.clientWidth*px),H=Math.round(wc.clientHeight*px);if(!W||!H)return;if(wc.width!==W||wc.height!==H){wc.width=W;wc.height=H}
+  const s=playing?HY.e[Math.min(NE-1,Math.floor(pos))]:stage,tr=D.stages[s].trace,n=tr.length,win=500,head=Math.floor(t/10)%n,mid=H/2,k=H/2/150;
+  wg.clearRect(0,0,W,H);wg.strokeStyle=INK;wg.lineWidth=1.2*px;wg.beginPath();
+  for(let i=0;i<win;i++){const v=tr[(head-win+i+n*2)%n],x=i/(win-1)*W,y=mid-Math.max(-150,Math.min(150,v))*k;i?wg.lineTo(x,y):wg.moveTo(x,y)}wg.stroke();
+  $('#wcap').textContent=playing?`their brain waves · the human expert says ${FULL[s]}`:`their brain waves · ${FULL[s]}`}
+
+/* ---------- sound: one chord per deck, the crossfader mixes them ---------- */
+const audio={on:false,ctx:null,
+  start(){if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const x=this.ctx=new AC();
+      const master=x.createGain();master.gain.value=0;const comp=x.createDynamicsCompressor();comp.threshold.value=-16;master.connect(comp);comp.connect(x.destination);
+      const rev=x.createConvolver(),len=x.sampleRate*2.5,ir=x.createBuffer(2,len,x.sampleRate);for(let c=0;c<2;c++){const dd=ir.getChannelData(c);for(let i=0;i<len;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+      rev.buffer=ir;const wet=x.createGain();wet.gain.value=.45;rev.connect(wet);wet.connect(master);
+      const bus=x.createGain();bus.connect(master);bus.connect(rev);this.bus=bus;this.master=master;
+      this.decks=[0,1].map(()=>{const out=x.createGain(),lp=x.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;lp.connect(out);out.connect(bus);
+        const vs=[1,1.5,2,3].map((r,k)=>{const o=x.createOscillator(),gn=x.createGain();o.type=k<2?'triangle':'sine';o.frequency.value=440*r;gn.gain.value=0;o.connect(gn);gn.connect(lp);o.start();return {o,gn,r}});return {out,lp,vs,s:null}});
+      const nb=x.createBuffer(1,x.sampleRate,x.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+      const ns=x.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=x.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;bp.Q.value=1.5;this.hg=x.createGain();this.hg.gain.value=0;ns.connect(bp);bp.connect(this.hg);this.hg.connect(bus);ns.start();
+      this.chord(stage,stage);this.mix()}
+    if(this.on)return;if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});
+    this.master.gain.setTargetAtTime(.9,this.ctx.currentTime,.3);this.on=true;$('#mute').textContent='sound off'},
+  stop(){if(this.ctx)this.master.gain.setTargetAtTime(0,this.ctx.currentTime,.2);this.on=false;$('#mute').textContent='sound on'},
+  chord(sa,sb){if(!this.ctx)return;const t=this.ctx.currentTime;[sa,sb].forEach((s,i)=>{const dk=this.decks[i];if(dk.s===s)return;dk.s=s;const z=D.stages[s].bands;
+    dk.vs.forEach((v,k)=>{v.o.frequency.setTargetAtTime(ROOT[s]*v.r,t,.12);v.gn.gain.setTargetAtTime(.05+Math.pow(z[k],1.3)*.2,t,.15)});dk.lp.frequency.setTargetAtTime(1200+(z[2]+z[4])*2000,t,.2)})},
+  mix(){if(!this.ctx)return;const t=this.ctx.currentTime;this.decks[0].out.gain.setTargetAtTime(Math.cos(xf*Math.PI/2),t,.05);this.decks[1].out.gain.setTargetAtTime(Math.sin(xf*Math.PI/2),t,.05)},
+  hiss(sp){if(this.on&&this.ctx)this.hg.gain.setTargetAtTime(Math.min(.35,sp*5),this.ctx.currentTime,.03)}};
+
+/* ---------- results ---------- */
+{const L=170,Rr=520,lo=78,hi=90,X=v=>L+(v-lo)/(hi-lo)*(Rr-L);let h='';
+  for(let v=lo;v<=hi;v+=2)h+=`<line x1="${X(v)}" x2="${X(v)}" y1="20" y2="190" stroke="#1a1814" stroke-opacity=".18"/><text x="${X(v)}" y="216" text-anchor="middle" font-size="13" fill="#5e574c">${v}%</text>`;
+  [['sc','Same study, new people'],['st','New study, never seen']].forEach(([k,lab],i)=>{const y=70+i*90,a=D.tests[k+'_shipped'].accuracy*100,b=D.tests[k+'_mine'].accuracy*100;
+    h+=`<text x="0" y="${y+5}" font-size="14" fill="#1a1814">${lab}</text><line x1="${X(a)}" x2="${X(b)}" y1="${y}" y2="${y}" stroke="#1a1814" stroke-width="3"/>`+
+       `<circle cx="${X(a)}" cy="${y}" r="8" fill="#f6f0e1" stroke="#1a1814" stroke-width="2.5"/><circle cx="${X(b)}" cy="${y}" r="8" fill="#1a1814"/>`+
+       `<text x="${X(a)}" y="${y-17}" text-anchor="middle" font-size="13" fill="#5e574c">${a.toFixed(1)}</text><text x="${X(b)}" y="${y-17}" text-anchor="middle" font-size="15" fill="#1a1814">${b.toFixed(1)}%</text>`});
+  $('#dumb').innerHTML=h}
+$('#fnote').textContent=`Same study: 20 people, each tested by a model that never trained on them. New study: 22 people from Sleep-EDF's telemetry recordings. The night in Figure 1 went from ${(D.night_acc.a*100).toFixed(1)}% to ${(D.night_acc.b*100).toFixed(1)}%, the typical gain.`;
+
+/* ---------- loop ---------- */
+function frame(now){
+  try{const dt=Math.min(50,Math.max(0,now-lastT));lastT=now;
+    if(playing){pos+=dt/EP_MS;if(pos>=NE){stop()}else{const i=Math.floor(pos);A.set(HY.a[i]);B.set(HY.b[i]);
+        for(const [d,h] of [[A,HY.a],[B,HY.b]]){let wrong=0,n=0;for(let k=Math.max(0,i-30);k<=i;k++){wrong+=h[k]!==HY.e[k];n++}d.miss=wrong/n}
+        audio.chord(HY.a[i],HY.b[i]);pads.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===HY.e[i]));
+        const f=pos/NE;A.armTo=A.aOut+(A.aIn-A.aOut)*f;B.armTo=B.aOut+(B.aIn-B.aOut)*f;score()}}
+    const el=now-t0;
+    for(const d of [A,B]){d.blend=Math.min(1,d.blend+dt/(playing?250:500));d.missShown+=(d.miss-d.missShown)*Math.min(1,dt/300);d.arm+=(d.armTo-d.arm)*Math.min(1,dt/350);if(playing)d.spin+=dt*.0005;d.step(.02);d.step(.02);d.draw()}
+    drawWave(el);
+  }catch(e){console.error(e)}
+  requestAnimationFrame(frame);
+}
+new ResizeObserver(()=>{A.base=null;B.base=null;A.draw();B.draw();drawWave(0)}).observe($('.set'));
+choose('W');setXf(.5);
+for(const d of [A,B]){for(let i=0;i<240;i++)d.step(.03);d.draw()}
+drawWave(0);
+if(!still)requestAnimationFrame(t=>{lastT=t;frame(t)});
+}
+</script>
+</body>
+</html>

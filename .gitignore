@@ -1,0 +1,33 @@
+# environment
+.venv/
+__pycache__/
+.DS_Store
+
+# raw data lives in ~/mne_data (downloaded by MNE); per-night feature cache is rebuilt by posttrain.py
+data/features/
+*.edf
+
+# private notes
+talk-brief-*.md
+
+# reference images collected for the design, not mine to publish
+refs/
+deck/
+
+# earlier design iterations and screenshots, kept locally
+renders/
+site/
+site2/
+site3/
+site4/
+index*.html
+plate.html
+sheet*.html
+demo.html
+*.template.html
+!paper.template.html
+paper.head.html
+paper.tail.html
+night_preds.py
+!paper/index.html
+data/demo.json

@@ -1,0 +1,288 @@
+{
+ "nights": [
+  {
+   "id": "SC4001",
+   "epochs": 841,
+   "fpz_accuracy": 0.8573,
+   "pz_accuracy": 0.7919,
+   "fpz_kappa": 0.8127,
+   "pz_kappa": 0.7256
+  },
+  {
+   "id": "SC4011",
+   "epochs": 1103,
+   "fpz_accuracy": 0.8477,
+   "pz_accuracy": 0.8468,
+   "fpz_kappa": 0.7842,
+   "pz_kappa": 0.7805
+  },
+  {
+   "id": "SC4021",
+   "epochs": 1025,
+   "fpz_accuracy": 0.7707,
+   "pz_accuracy": 0.7815,
+   "fpz_kappa": 0.6771,
+   "pz_kappa": 0.6916
+  },
+  {
+   "id": "SC4031",
+   "epochs": 952,
+   "fpz_accuracy": 0.8298,
+   "pz_accuracy": 0.7553,
+   "fpz_kappa": 0.7605,
+   "pz_kappa": 0.6658
+  },
+  {
+   "id": "SC4041",
+   "epochs": 1235,
+   "fpz_accuracy": 0.7644,
+   "pz_accuracy": 0.7636,
+   "fpz_kappa": 0.6686,
+   "pz_kappa": 0.6666
+  },
+  {
+   "id": "SC4051",
+   "epochs": 672,
+   "fpz_accuracy": 0.8735,
+   "pz_accuracy": 0.8661,
+   "fpz_kappa": 0.8316,
+   "pz_kappa": 0.8202
+  },
+  {
+   "id": "SC4061",
+   "epochs": 843,
+   "fpz_accuracy": 0.8695,
+   "pz_accuracy": 0.8612,
+   "fpz_kappa": 0.8177,
+   "pz_kappa": 0.8071
+  },
+  {
+   "id": "SC4071",
+   "epochs": 976,
+   "fpz_accuracy": 0.876,
+   "pz_accuracy": 0.8719,
+   "fpz_kappa": 0.8316,
+   "pz_kappa": 0.8244
+  },
+  {
+   "id": "SC4081",
+   "epochs": 1134,
+   "fpz_accuracy": 0.8466,
+   "pz_accuracy": 0.791,
+   "fpz_kappa": 0.7948,
+   "pz_kappa": 0.7231
+  },
+  {
+   "id": "SC4091",
+   "epochs": 1132,
+   "fpz_accuracy": 0.8216,
+   "pz_accuracy": 0.8004,
+   "fpz_kappa": 0.742,
+   "pz_kappa": 0.7072
+  },
+  {
+   "id": "SC4101",
+   "epochs": 1104,
+   "fpz_accuracy": 0.7853,
+   "pz_accuracy": 0.8261,
+   "fpz_kappa": 0.6678,
+   "pz_kappa": 0.7146
+  },
+  {
+   "id": "SC4111",
+   "epochs": 928,
+   "fpz_accuracy": 0.7629,
+   "pz_accuracy": 0.8351,
+   "fpz_kappa": 0.6613,
+   "pz_kappa": 0.7514
+  },
+  {
+   "id": "SC4121",
+   "epochs": 1052,
+   "fpz_accuracy": 0.8118,
+   "pz_accuracy": 0.8394,
+   "fpz_kappa": 0.7382,
+   "pz_kappa": 0.7729
+  },
+  {
+   "id": "SC4131",
+   "epochs": 1028,
+   "fpz_accuracy": 0.8054,
+   "pz_accuracy": 0.8103,
+   "fpz_kappa": 0.7376,
+   "pz_kappa": 0.7429
+  },
+  {
+   "id": "SC4141",
+   "epochs": 1004,
+   "fpz_accuracy": 0.9273,
+   "pz_accuracy": 0.9223,
+   "fpz_kappa": 0.9004,
+   "pz_kappa": 0.8918
+  },
+  {
+   "id": "SC4151",
+   "epochs": 952,
+   "fpz_accuracy": 0.8666,
+   "pz_accuracy": 0.875,
+   "fpz_kappa": 0.8254,
+   "pz_kappa": 0.8335
+  },
+  {
+   "id": "SC4161",
+   "epochs": 1144,
+   "fpz_accuracy": 0.8427,
+   "pz_accuracy": 0.8505,
+   "fpz_kappa": 0.7853,
+   "pz_kappa": 0.7943
+  },
+  {
+   "id": "SC4171",
+   "epochs": 1002,
+   "fpz_accuracy": 0.7395,
+   "pz_accuracy": 0.7784,
+   "fpz_kappa": 0.6571,
+   "pz_kappa": 0.7049
+  },
+  {
+   "id": "SC4181",
+   "epochs": 964,
+   "fpz_accuracy": 0.8019,
+   "pz_accuracy": 0.7624,
+   "fpz_kappa": 0.7289,
+   "pz_kappa": 0.6752
+  },
+  {
+   "id": "SC4191",
+   "epochs": 1535,
+   "fpz_accuracy": 0.8508,
+   "pz_accuracy": 0.8515,
+   "fpz_kappa": 0.7795,
+   "pz_kappa": 0.779
+  }
+ ],
+ "configs": {
+  "fpz": {
+   "channel": "EEG Fpz-Cz",
+   "epochs": 20626,
+   "accuracy": 0.8262,
+   "kappa": 0.7628,
+   "f1_per_stage": {
+    "W": 0.8639,
+    "N1": 0.3617,
+    "N2": 0.8514,
+    "N3": 0.8144,
+    "R": 0.883
+   },
+   "confusion": [
+    [
+     3233,
+     100,
+     50,
+     6,
+     60
+    ],
+    [
+     504,
+     418,
+     141,
+     5,
+     172
+    ],
+    [
+     197,
+     465,
+     7283,
+     919,
+     336
+    ],
+    [
+     39,
+     6,
+     246,
+     2688,
+     2
+    ],
+    [
+     63,
+     82,
+     189,
+     2,
+     3420
+    ]
+   ],
+   "expert_counts": {
+    "W": 3449,
+    "N1": 1240,
+    "N2": 9200,
+    "N3": 2981,
+    "R": 3756
+   }
+  },
+  "pz": {
+   "channel": "EEG Pz-Oz",
+   "epochs": 20626,
+   "accuracy": 0.8233,
+   "kappa": 0.7552,
+   "f1_per_stage": {
+    "W": 0.8635,
+    "N1": 0.3686,
+    "N2": 0.8569,
+    "N3": 0.7929,
+    "R": 0.8703
+   },
+   "confusion": [
+    [
+     3275,
+     101,
+     36,
+     2,
+     35
+    ],
+    [
+     527,
+     443,
+     135,
+     0,
+     135
+    ],
+    [
+     178,
+     491,
+     7658,
+     453,
+     420
+    ],
+    [
+     55,
+     24,
+     644,
+     2257,
+     1
+    ],
+    [
+     101,
+     105,
+     201,
+     0,
+     3349
+    ]
+   ],
+   "expert_counts": {
+    "W": 3449,
+    "N1": 1240,
+    "N2": 9200,
+    "N3": 2981,
+    "R": 3756
+   }
+  }
+ },
+ "stages": [
+  "W",
+  "N1",
+  "N2",
+  "N3",
+  "R"
+ ],
+ "yasa_version": "0.8.1"
+}
